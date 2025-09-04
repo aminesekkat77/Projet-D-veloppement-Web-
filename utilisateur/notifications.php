@@ -2,10 +2,16 @@
 session_start();
 include '../DB/db_connection.php';
 
-$user_id = $_SESSION['user_id'];
 
+
+$user_id = $_SESSION['utilisateur_id'];
+
+// Préparer et exécuter la requête
 $sql = "SELECT * FROM notifications WHERE utilisateur_id = ? ORDER BY date_creation DESC";
 $stmt = $conn->prepare($sql);
+if ($stmt === false) {
+    die("Erreur dans la préparation de la requête : " . $conn->error);
+}
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -17,12 +23,12 @@ $result = $stmt->get_result();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notifications</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../styles_css/notifications.css">
 </head>
 <body>
 
 <header>
-    <?php include('../includes/includes_header_dashboard.php'); ?>
+    <?php include('../includes/includes_header.php'); ?>
 </header>
 
 <div class="notifications-container">
@@ -42,7 +48,7 @@ $result = $stmt->get_result();
 </div>
 
 <footer>
-    <?php include('../includes/includes_footer.php'); ?>
+    <p>© 2024 Location de Voitures. Tous droits réservés.</p>
 </footer>
 
 </body>

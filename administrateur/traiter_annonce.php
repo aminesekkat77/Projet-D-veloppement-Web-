@@ -58,15 +58,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $stmt_user->close();
+
+        // Vérifier s'il reste des annonces en attente de validation
+        $sql_check = "SELECT COUNT(*) AS total FROM annonces WHERE statut = 'en attente'";
+        $result_check = $conn->query($sql_check);
+        $row_check = $result_check->fetch_assoc();
+
+        if ($row_check['total'] == 0) {
+            // S'il n'y a plus d'annonces à gérer, redirection vers annonces.php
+            header("Location: ../annonces.php");
+        } else {
+            // Redirection vers la page de gestion des annonces
+            header("Location: gestion_annonces.php");
+        }
+
     } else {
         $_SESSION['error'] = "Erreur lors de l'action : " . $stmt->error;
+        header("Location: gestion_annonces.php");
     }
 
     $stmt->close();
     $conn->close();
-
-    // Redirection vers la page de gestion des annonces
-    header("Location: gestion_annonces.php");
     exit();
 }
-traiter_annonce.php

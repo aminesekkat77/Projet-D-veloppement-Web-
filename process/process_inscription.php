@@ -25,13 +25,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Calculer l'âge de l'utilisateur
-    $date_actuelle = new DateTime();
-    $date_naissance_obj = new DateTime($date_naissance);
-    $age = $date_actuelle->diff($date_naissance_obj)->y;
+    // Vérifier si la date de naissance est valide et calculer l'âge
+    try {
+        $date_actuelle = new DateTime();
+        $date_naissance_obj = new DateTime($date_naissance);
+        $age = $date_actuelle->diff($date_naissance_obj)->y;
 
-    if ($age < 18) {
-        $_SESSION['error'] = "Vous devez avoir au moins 18 ans pour vous inscrire.";
+        if ($age < 18) {
+            $_SESSION['error'] = "Vous devez avoir au moins 18 ans pour vous inscrire.";
+            header("Location: ../inscription.php");
+            exit;
+        }
+    } catch (Exception $e) {
+        $_SESSION['error'] = "La date de naissance est invalide.";
+        header("Location: ../inscription.php");
+        exit;
+    }
+
+    // Vérifier que le mot de passe contient au moins 8 caractères, une lettre et un chiffre
+    if (!preg_match('/^(?=.*[A-Za-z])(?=.*\d).{8,}$/', $mot_de_passe)) {
+        $_SESSION['error'] = "Le mot de passe doit contenir au moins 8 caractères, une lettre et un chiffre.";
         header("Location: ../inscription.php");
         exit;
     }
@@ -67,11 +80,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Hasher le mot de passe pour la sécurité
     $mot_de_passe_hache = password_hash($mot_de_passe, PASSWORD_DEFAULT);
 
+    // Définir le rôle par défaut comme "utilisateur"
+    $role = "utilisateur";
+
     // Insérer le nouvel utilisateur dans la base de données
-    $sql_insert_user = "INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, date_naissance, numero_telephone, adresse_domicile, sexe, date_creation) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())";
+    $sql_insert_user = "INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, date_naissance, numero_telephone, adresse_domicile, sexe, role, date_creation) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
     $stmt = $conn->prepare($sql_insert_user);
-    $stmt->bind_param("ssssssss", $nom, $prenom, $email, $mot_de_passe_hache, $date_naissance, $numero_telephone, $adresse_domicile, $sexe);
+    $stmt->bind_param("sssssssss", $nom, $prenom, $email, $mot_de_passe_hache, $date_naissance, $numero_telephone, $adresse_domicile, $sexe, $role);
 
     if ($stmt->execute()) {
         // Succès de l'inscription

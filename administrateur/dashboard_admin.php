@@ -18,7 +18,7 @@ try {
     $stat_valides = $conn->query("SELECT COUNT(*) AS count FROM annonces WHERE statut = 'validée'")->fetch_assoc()['count'] ?? 0;
     $stat_refusees = $conn->query("SELECT COUNT(*) AS count FROM annonces WHERE statut = 'refusée'")->fetch_assoc()['count'] ?? 0;
     $stat_total = $conn->query("SELECT COUNT(*) AS count FROM annonces")->fetch_assoc()['count'] ?? 0;
-
+    $stat_clients = $conn->query("SELECT COUNT(*) AS count FROM utilisateurs WHERE role = 'client'")->fetch_assoc()['count'] ?? 0;
     // Récupérer les annonces en attente
     $sql_annonces = "SELECT * FROM annonces WHERE statut = 'en attente'";
     $result_annonces = $conn->query($sql_annonces);
@@ -35,38 +35,56 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tableau de bord - Administrateur</title>
-    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="../styles_css/dashboard_admin.css">
 </head>
 <body>
 <header>
-    <?php include('../includes/includes_header_dashboard.php'); ?>
+    <?php include('../includes/includes_header.php'); ?>
 </header>
 
-<div class="status-connexion">
-    <?php if (isset($_SESSION['user_id'])): ?>
-        <p>Vous êtes connecté en tant qu'<strong>Administrateur</strong>: 
-            <?php echo htmlspecialchars($_SESSION['prenom'] . " " . $_SESSION['nom']); ?></p>
-    <?php else: ?>
-        <p>Vous n'êtes pas connecté.</p>
-    <?php endif; ?>
-</div>
 
 <main>
     <div class="header-container">
-        <h1 class="align-left-middle">Tableau de bord - Annonces</h1>
+        <h1 class="align-left-middle">Tableau de bord </h1>
     </div>
 
     <!-- Section des statistiques -->
-    <section>
-        <h2>Statistiques des annonces</h2>
-        <p><strong>Total d'annonces :</strong> <?php echo htmlspecialchars($stat_total); ?></p>
-        <p><strong>Annonces validées :</strong> <?php echo htmlspecialchars($stat_valides); ?></p>
-        <p><strong>Annonces refusées :</strong> <?php echo htmlspecialchars($stat_refusees); ?></p>
+    <section class="stats-container">
+         <div class="stats-header">
+            <i class="fa-solid fa-chart-bar" style="color: #ffffff;"></i>
+            <h2>Statistiques des annonces</h2>
+        </div>
+        <div class="stats">
+            
+            
+            <div class="ann_total">
+                <i class="fa-solid fa-bullhorn" style="color: #ffffff;"></i>
+                <p><strong>Total d'annonces :</strong> <?php echo htmlspecialchars($stat_total); ?></p>
+            </div>
+            <div class="ann_valides">
+                <i class="fa-solid fa-check" style="color: #ffffff;"></i>
+                <p><strong>Annonces validées :</strong> <?php echo htmlspecialchars($stat_valides); ?></p>
+            </div>
+            <div class="ann_refusees">
+                <i class="fa-solid fa-times" style="color: #ffffff;"></i>
+                <p><strong>Annonces refusées :</strong> <?php echo htmlspecialchars($stat_refusees); ?></p>
+            </div>
+            <div class="clients_total">
+                <i class="fa-solid fa-users" style="color: #ffffff;"></i>
+                <p><strong>Total de clients :</strong> <?php echo htmlspecialchars($stat_clients); ?></p>
+            </div>
+        </div>
+        
     </section>
 
     <!-- Section des annonces en attente -->
-    <section>
-        <h2>Annonces en attente</h2>
+    <section class="annonces-pending-container">
+        <div class="stats-header">
+            <i class="fa-solid fa-clock" style="color: #ffffff;"></i>
+            <h2>Annonces en attente</h2>
+        </div>
         <?php if ($result_annonces && $result_annonces->num_rows > 0): ?>
             <div class="annonces-pending">
                 <?php while ($annonce = $result_annonces->fetch_assoc()): ?>
@@ -89,18 +107,41 @@ try {
         <?php endif; ?>
     </section>
 
-    <!-- Section des actions rapides -->
-    <section>
-        <h2>Actions rapides</h2>
-        <ul>
-            <li><a href="gestion_de_utilisateur.php">Gérer les utilisateurs</a></li>
-            <li><a href="exporter_statistiques.php">Exporter les statistiques</a></li>
-        </ul>
-    </section>
+    <!-- Section des avis -->
+    <section class="avis-container">
+    <div class="stats-header">
+        <i class="fa-solid fa-star" style="color: #ffffff;"></i>
+        <h2>Avis</h2>
+    </div>
+    <?php
+    // Récupérer les avis des utilisateurs
+    $sql_avis = "SELECT annonce_id, note, commentaire, DATE_FORMAT(date_avis, '%Y-%m-%d') AS date FROM avis";
+    $result_avis = $conn->query($sql_avis);
+
+    if ($result_avis && $result_avis->num_rows > 0) {
+        while ($avis = $result_avis->fetch_assoc()) {
+            $annonce_id = htmlspecialchars($avis['annonce_id']);
+            $note = htmlspecialchars($avis['note']);
+            $commentaire = htmlspecialchars($avis['commentaire']);
+            $date = htmlspecialchars($avis['date']);
+
+            echo "<div class='avis'>";
+            echo "<p><strong>Annonce ID :</strong> {$annonce_id}</p>";
+            echo "<p><strong>Note :</strong> {$note}/5</p>";
+            echo "<p><strong>Commentaire :</strong> {$commentaire}</p>";
+            echo "<p><strong>Date :</strong> {$date}</p>";
+            echo "</div>";
+        }
+    } else {
+        echo "<p>Aucun avis trouvé.</p>";
+    }
+    ?>
+</section>
+
+
+
+
 </main>
 
-<footer>
-    <p>© 2024 Location de Voitures. Tous droits réservés.</p>
-</footer>
 </body>
 </html>

@@ -8,7 +8,7 @@ session_start();
 <head>
     <meta charset="UTF-8">
     <title>Déposer une annonce</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles_css/deposer_annonce.css">
 </head>
 <header>
     <?php include("includes/includes_header.php"); ?>
@@ -16,7 +16,9 @@ session_start();
 <body>
     <div class="form-container">
         <h2>Déposer une annonce</h2>
-        <form action="process/process_annonce.php" method="POST" enctype="multipart/form-data">
+        <form action="process/process_annonce.php" method="POST" enctype="multipart/form-data" 
+    style=" MARGIN-LEFT: -17PX";
+>
             <label for="marque">Marque :</label>
             <input type="text" id="marque" name="marque" required>
             <label for="modele">Modèle :</label>

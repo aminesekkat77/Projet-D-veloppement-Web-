@@ -20,7 +20,7 @@ if (isset($_SESSION['error'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles_css/login.css">
 </head>
 <body>
     <?php
@@ -32,22 +32,28 @@ if (isset($_SESSION['error'])) {
     <div class="login-container">
         <h2>Connexion</h2>
         <form action="/location_voitures/process/process_login.php" method="POST" class="form-signin">
-            <div class="form-group">
-                <input type="email" id="email" name="email" placeholder="Entrez votre email" class="form-control" required>
+            <div class="error-message">
+                <?php if ($error_message): ?>
+                    <p style="color: red;"><?= htmlspecialchars($error_message) ?></p>
+                <?php endif; ?>
             </div>
             <div class="form-group">
-                <input type="password" id="password" name="password" placeholder="Entrez votre mot de passe" class="form-control" required>
+                <span>Email : </span>
+                <input type="email" id="email" name="email" placeholder="Entrez votre E-mail" class="form-control" required>
             </div>
-            <a href="forgot_password.php" class="forgot-password">Mot de passe oublié?</a>
+            <div class="form-group">
+                <span>Mot de passe : </span>
+                <input type="password" id="password" name="password" placeholder="Entrez votre Mot de passe" class="form-control" required>
+            </div>
             <div class="form-group">
                 <button type="submit" class="btn-submit">Se connecter</button>
             </div>
+            <a href="forgot_password.php" class="forgot-password">Mot de passe oublié ?</a>
+            <a href="inscription.php" class="register-link">Créer un compte</a>
         </form>
     </div>
 
     <!-- Affichage du message d'erreur -->
-    <?php if ($error_message): ?>
-        <p style="color: red;"><?= htmlspecialchars($error_message) ?></p>
-    <?php endif; ?>
+    
 </body>
 </html>

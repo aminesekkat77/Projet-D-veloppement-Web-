@@ -17,17 +17,22 @@ $result = $conn->query($sql_annonces);
 <head>
     <meta charset="UTF-8">
     <title>Gestion des annonces</title>
-    <link rel="stylesheet" href="../style.css"> 
+    <link rel="stylesheet" href="../styles_css/gestion_annonces.css"> 
 </head>
-<body>
-     <!-- Image principale -->
-    <div class="image-container">
-        <img src="/location_voitures/images/renault-stock-home.webp" alt="Renault Stock" class="image_voiture">
-    </div>
-    <h2>Gestion des annonces en attente</h2>
 
-    <!-- Affichage des annonces -->
+<body>
+<header>
+    <?php include('../includes/includes_header.php'); ?>
+</header>
+<!-- Image principale -->
+<div class="image-container">
+    <img src="/location_voitures/images/audi.jpeg" alt="Renault Stock" class="image_voiture">
+</div>
+
+<!-- Texte principal -->
+<div class="main-text">
     <?php if ($result && $result->num_rows > 0): ?>
+        <!-- Tableau des annonces -->
         <table>
             <thead>
                 <tr>
@@ -85,14 +90,15 @@ $result = $conn->query($sql_annonces);
 
     <!-- Lien pour retourner au tableau de bord -->
     <a href="dashboard_admin.php">Retour au tableau de bord</a>
+</div>
 
-    <script>
-        function toggleMotif(id) {
-            const motifField = document.getElementById('motif_' + id);
-            const submitButton = document.getElementById('submit_' + id);
-            motifField.style.display = 'block';
-            submitButton.style.display = 'inline-block';
-        }
-    </script>
+<script>
+    function toggleMotif(id) {
+        const motifField = document.getElementById('motif_' + id);
+        const submitButton = document.getElementById('submit_' + id);
+        motifField.style.display = 'block';
+        submitButton.style.display = 'inline-block';
+    }
+</script>
 </body>
 </html>

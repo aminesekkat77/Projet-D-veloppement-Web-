@@ -31,27 +31,31 @@ $user = $result->fetch_assoc();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifier mon profil</title>
-    <link rel="stylesheet" href="../style1.css">
+    <link rel="stylesheet" href="../styles_css/modifier_profile.css">
 </head>
 <body>
     <header>
-        <h1>Modifier mes informations</h1>
+        <?php include('../includes/includes_header.php'); ?>
     </header>
 
-    <main>
-        <form method="POST" action="../process/process_modifier_profile.php">
+
+
+    <div class="form-container">
+        <h2>Modifier mon profil</h2>
+        <form action="../process/process_modifier_profile.php" method="POST">
             <label for="nom">Nom :</label>
-            <input type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($user['nom']); ?>" required><br>
-
+            <input type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($user['nom']); ?>" required>
             <label for="prenom">Prénom :</label>
-            <input type="text" id="prenom" name="prenom" value="<?php echo htmlspecialchars($user['prenom']); ?>" required><br>
-
+            <input type="text" id="prenom" name="prenom" value="<?php echo htmlspecialchars($user['prenom']); ?>" required>
             <label for="email">Email :</label>
-            <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required><br>
-
-            <button type="submit" class="btn">Enregistrer les modifications</button>
+            <input type="text" id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+            <label for="tel">Téléphone :</label>
+            <input type="text" id="tel" name="tel" value="<?php echo htmlspecialchars($user['numero_telephone']); ?>" required>
+            <label for="adresse">Adresse :</label>
+            <input type="text" id="adresse" name="adresse" value="<?php echo htmlspecialchars($user['adresse_domicile']); ?>" required>
+            <button type="submit">Enregistrer les modifications</button>
         </form>
-    </main>
+    </div>
 
     <footer>
         <p>© 2024 Location de Voitures. Tous droits réservés.</p>

@@ -32,91 +32,102 @@ $user = $result->fetch_assoc();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Utilisateur</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../styles_css/profile.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
-<header>
-        <?php include('../includes/includes_header_dashboard.php'); ?>
-        <h1>Bienvenue, <?php echo htmlspecialchars($user['prenom']); ?> !</h1>
+    <header>
+        <?php include('../includes/includes_header.php'); ?>
+       
     </header>
     <main>
+    
         <!-- Section des informations utilisateur -->
-        <section>
-            <h2>Mes Informations</h2>
-            <p><strong>Nom :</strong> <?php echo htmlspecialchars($user['nom']); ?></p>
-            <p><strong>Prénom :</strong> <?php echo htmlspecialchars($user['prenom']); ?></p>
-            <p><strong>Email :</strong> <?php echo htmlspecialchars($user['email']); ?></p>
-            <a href="modifier_profile.php" class="btn">Modifier mes informations</a>
+        <section class="profile section-container">
+            <div>
+                <h1>Bienvenue, <?php echo htmlspecialchars($user['prenom']); ?> !</h1>
+                <h2>Mes Informations</h2>
+                <p><strong>Nom :</strong> <?php echo htmlspecialchars($user['nom']); ?></p>
+                <p><strong>Prénom :</strong> <?php echo htmlspecialchars($user['prenom']); ?></p>
+                <p><strong>Email :</strong> <?php echo htmlspecialchars($user['email']); ?></p>
+                <p><strong>Adresse :</strong> <?php echo htmlspecialchars($user['adresse_domicile']); ?></p>
+                <p><strong>Numéro de telephone</strong> <?php echo htmlspecialchars($user['numero_telephone']); ?></p>
+            </div> 
+            <div>
+                <a href="modifier_profile.php" class="btn"><i class="fa-regular fa-pen-to-square" style="color: #ffffff;"></i></a>
+            </div>
+           
         </section>
 
         <!-- Section des réservations -->
-        <section>
-    <h2>Mes Réservations</h2>
-    <?php
-    // Requête pour récupérer les annonces validées et réservées
-    $stmt_annonces = $conn->prepare("
-        SELECT * 
-        FROM annonces 
-        WHERE statut = 'validée' 
-        AND est_reservee = 'Réservée'
-    ");
-    $stmt_annonces->execute();
-    $annonces_result = $stmt_annonces->get_result();
-    if ($annonces_result && $annonces_result->num_rows > 0) {
-        while ($annonce = $annonces_result->fetch_assoc()) {
-            echo "<div class='annonce'>";
-            echo "<h3>Annonce ID: " . htmlspecialchars($annonce['id']) . "</h3>";
-            echo "<p>Marque: " . htmlspecialchars($annonce['marque']) . "</p>";
-            echo "<p>Modèle: " . htmlspecialchars($annonce['modele']) . "</p>";
-            echo "<p>Prix par jour : " . htmlspecialchars($annonce['prix_par_jour']) . " €</p>";
-            echo "<p>Lieu: " . htmlspecialchars($annonce['location']) . "</p>";
-            echo "<p>Date début: " . htmlspecialchars($annonce['date_debut']) . "</p>";
-            echo "<p>Date fin: " . htmlspecialchars($annonce['date_fin']) . "</p>";
-            echo "<p>Statut: " . htmlspecialchars($annonce['statut']) . "</p>";
-
-            // Vérifier si l'utilisateur a déjà laissé un avis pour cette annonce
-            $stmt_avis = $conn->prepare("
-                SELECT note, commentaire 
-                FROM avis 
-                WHERE utilisateur_id = ? 
-                AND annonce_id = ?
+        <section class="reservations-profile" style="padding : 40px;">
+            <h2>Mes Réservations</h2>
+            <?php
+            // Requête pour récupérer les annonces validées et réservées
+            $stmt_annonces = $conn->prepare("
+                SELECT * 
+                FROM annonces 
+                WHERE statut = 'validée' 
+                AND est_reservee = 'Réservée'
             ");
-            $stmt_avis->bind_param("ii", $user_id, $annonce['id']);
-            $stmt_avis->execute();
-            $avis_result = $stmt_avis->get_result();
+            $stmt_annonces->execute();
+            $annonces_result = $stmt_annonces->get_result();
+            if ($annonces_result && $annonces_result->num_rows > 0) {
+                while ($annonce = $annonces_result->fetch_assoc()) {
+                    echo "<div class='annonce'>";
+                    echo "<h3>Annonce ID: " . htmlspecialchars($annonce['id']) . "</h3>";
+                    echo "<p>Marque: " . htmlspecialchars($annonce['marque']) . "</p>";
+                    echo "<p>Modèle: " . htmlspecialchars($annonce['modele']) . "</p>";
+                    echo "<p>Prix par jour : " . htmlspecialchars($annonce['prix_par_jour']) . " €</p>";
+                    echo "<p>Lieu: " . htmlspecialchars($annonce['location']) . "</p>";
+                    echo "<p>Date début: " . htmlspecialchars($annonce['date_debut']) . "</p>";
+                    echo "<p>Date fin: " . htmlspecialchars($annonce['date_fin']) . "</p>";
+                    echo "<p>Statut: " . htmlspecialchars($annonce['statut']) . "</p>";
 
-            if ($avis_result && $avis_result->num_rows > 0) {
-                // Avis déjà soumis - afficher la note et le commentaire
-                $avis = $avis_result->fetch_assoc();
-                echo "<p><strong>Votre note :</strong> " . htmlspecialchars($avis['note']) . " / 5</p>";
-                echo "<p><strong>Votre commentaire :</strong> " . htmlspecialchars($avis['commentaire']) . "</p>";
-            } else {
-                // Formulaire pour donner un avis et une note
-                echo "<form method='POST' action='enregistrer_avis.php'>";
-                echo "<input type='hidden' name='annonce_id' value='" . htmlspecialchars($annonce['id']) . "'>";
-                echo "<label for='note'>Note (sur 5) :</label>";
-                echo "<select name='note' id='note' required>";
-                for ($i = 1; $i <= 5; $i++) {
-                    echo "<option value='$i'>$i</option>";
+                    // Vérifier si l'utilisateur a déjà laissé un avis pour cette annonce
+                    $stmt_avis = $conn->prepare("
+                        SELECT note, commentaire 
+                        FROM avis 
+                        WHERE utilisateur_id = ? 
+                        AND annonce_id = ?
+                    ");
+                    $stmt_avis->bind_param("ii", $user_id, $annonce['id']);
+                    $stmt_avis->execute();
+                    $avis_result = $stmt_avis->get_result();
+
+                    if ($avis_result && $avis_result->num_rows > 0) {
+                        // Avis déjà soumis - afficher la note et le commentaire
+                        $avis = $avis_result->fetch_assoc();
+                        echo "<p><strong>Votre note :</strong> " . htmlspecialchars($avis['note']) . " / 5</p>";
+                        echo "<p><strong>Votre commentaire :</strong> " . htmlspecialchars($avis['commentaire']) . "</p>";
+                    } else {
+                        // Formulaire pour donner un avis et une note
+                        echo "<form method='POST' action='enregistrer_avis.php'>";
+                        echo "<input type='hidden' name='annonce_id' value='" . htmlspecialchars($annonce['id']) . "'>";
+                        echo "<label for='note'>Note (sur 5) :</label>";
+                        echo "<select name='note' id='note' required>";
+                        for ($i = 1; $i <= 5; $i++) {
+                            echo "<option value='$i'>$i</option>";
+                        }
+                        echo "</select><br>";
+                        echo "<label for='commentaire'>Commentaire :</label>";
+                        echo "<textarea name='commentaire' id='commentaire' rows='4' required></textarea><br>";
+                        echo "<button type='submit'>Envoyer</button>";
+                        echo "</form>";
+                    }
+
+                    echo "</div>";
                 }
-                echo "</select><br>";
-                echo "<label for='commentaire'>Commentaire :</label>";
-                echo "<textarea name='commentaire' id='commentaire' rows='4' required></textarea><br>";
-                echo "<button type='submit'>Envoyer</button>";
-                echo "</form>";
+            } else {
+                echo "<p>Aucune annonce réservée trouvée.</p>";
             }
-
-            echo "</div>";
-        }
-    } else {
-        echo "<p>Aucune annonce réservée trouvée.</p>";
-    }
-    ?>
-</section>
+            ?>
+        </section>
 
 
         <!-- Section des annonces -->
-        <section>
+        <section class="annonces-profile">
             <h2>Mes Annonces</h2>
             <?php
             // Requête pour récupérer les annonces de l'utilisateur
@@ -157,5 +168,7 @@ $user = $result->fetch_assoc();
     <footer>
         <p>© 2024 Location de Voitures. Tous droits réservés.</p>
     </footer>
+
+    <script src="slide.js"></script>   
 </body>
 </html>

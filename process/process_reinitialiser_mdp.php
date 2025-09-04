@@ -1,10 +1,10 @@
 <?php
 include('../DB/db_connection.php');
 
-if (isset($_POST['new_password'], $_POST['confirm_password'], $_POST['utilisateur_id'])) {
-    $new_password = $_POST['new_password'];
-    $confirm_password = $_POST['confirm_password'];
-    $utilisateur_id = $_POST['utilisateur_id'];
+if (!empty($_POST['new_password']) && !empty($_POST['confirm_password']) && !empty($_POST['utilisateur_id'])) {
+    $new_password = trim($_POST['new_password']);
+    $confirm_password = trim($_POST['confirm_password']);
+    $utilisateur_id = intval($_POST['utilisateur_id']);
 
     // Vérifier que les deux mots de passe sont identiques
     if ($new_password === $confirm_password) {
@@ -16,21 +16,22 @@ if (isset($_POST['new_password'], $_POST['confirm_password'], $_POST['utilisateu
         $stmt->bind_param("si", $hashed_password, $utilisateur_id);
 
         if ($stmt->execute()) {
-            // Supprimer le token utilisé
+            // Supprimer le token utilisé (optionnel si un système de token est en place)
             $deleteToken = $conn->prepare("DELETE FROM reset_tokens WHERE utilisateur_id = ?");
             $deleteToken->bind_param("i", $utilisateur_id);
             $deleteToken->execute();
 
             echo "<script>alert('Mot de passe réinitialisé avec succès. Vous allez être redirigé vers la page de connexion.'); window.location.href = '../login.php';</script>";
         } else {
-            echo "Erreur lors de la mise à jour du mot de passe : " . $conn->error;
+            echo "<p style='color: red;'>Erreur lors de la mise à jour du mot de passe : " . $conn->error . "</p>";
         }
+
         $stmt->close();
     } else {
         echo "<script>alert('Les mots de passe ne correspondent pas.'); window.history.back();</script>";
     }
 } else {
-    echo "Veuillez remplir tous les champs.";
+    echo "<p style='color: red;'>Veuillez remplir tous les champs.</p>";
 }
 
 $conn->close();

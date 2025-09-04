@@ -22,8 +22,8 @@ $role = $_SESSION['role'] ?? null; // Null si non connecté
         <nav class="nav-links">
             <?php if ($role === 'administrateur'): ?>
                 <!-- Menu pour l'administrateur -->
-                <a href="/location_voitures/administrateur/dashboard_admin.php">Accueil</a>
-                <a href="/location_voitures/annonces.php">Gérer Annonces</a>
+                <a href="/location_voitures/annonces.php">Annonces</a>
+                <a href="/location_voitures/administrateur/gestion_annonces.php">Gérer Annonces</a>
                 <a href="/location_voitures/administrateur/dashboard_admin.php">Tableau de bord</a>
                 <a href="/location_voitures/logout.php">Se déconnecter</a>
             <?php elseif ($role === 'client'): ?>

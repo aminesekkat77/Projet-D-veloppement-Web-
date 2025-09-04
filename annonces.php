@@ -4,9 +4,9 @@ include 'DB/db_connection.php'; // Include your database connection file.
 
 try {
     // Initialize the base query
-    $sql = "SELECT * FROM annonces 
-            WHERE est_reservee = 'non réservée' 
-            AND statut = 'validée'";
+   $sql = "SELECT *, utilisateur_id FROM annonces 
+           WHERE est_reservee = 'non réservée' 
+           AND statut = 'validée'";
 
     // Build dynamic conditions
     $conditions = [];
@@ -74,7 +74,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Résultats de recherche</title>
-    <link rel="stylesheet" href="style.css"> <!-- Chargement du fichier CSS -->
+    <link rel="stylesheet" href="styles_css/annonces.css"> 
 </head>
 <body>
 
@@ -82,20 +82,23 @@ try {
     <?php include('includes/includes_header.php'); ?>
 </header>
 
-<div class="header-filtres">
-    <h1>QUELLE VOITURE VOULEZ-VOUS CONDUIRE ?</h1>
-    <form method="POST" action="">
-        <div class="filtre">
-            <label for="prix-min">Prix (Min) :</label>
-            <input type="number" id="prix-min" name="price_min" placeholder="Min" value="<?= htmlspecialchars($_POST['price_min'] ?? '') ?>">
-            <label for="prix-max">Prix (Max) :</label>
-            <input type="number" id="prix-max" name="price_max" placeholder="Max" value="<?= htmlspecialchars($_POST['price_max'] ?? '') ?>">
-        </div>
+<div class="page-container">
+    <!-- Section des filtres -->
+    <div class="filtre-container">
+        <h1>QUELLE VOITURE VOULEZ-VOUS CONDUIRE ?</h1>
+        <form method="POST" action="">
+            <div class="filtre">
+                <label for="prix-min">Prix (Min) :</label>
+                <input type="number" id="prix-min" name="price_min" placeholder="Min" value="<?= htmlspecialchars($_POST['price_min'] ?? '') ?>">
+                <label for="prix-max">Prix (Max) :</label>
+                <input type="number" id="prix-max" name="price_max" placeholder="Max" value="<?= htmlspecialchars($_POST['price_max'] ?? '') ?>">
+            </div>
 
-        <div class="filtre">
-            <label for="marque">Marque :</label>
-            <select id="marque" name="marque">
-            <option value="">Toutes les marques</option>
+            <div class="filtre">
+                <label for="marque">Marque :</label>
+                <select id="marque" name="marque">
+                    <option value="">Toutes les marques</option>
+                    <!-- Options des marques -->
                     <option value="Acura" <?= ($_POST['marque'] ?? '') === 'Acura' ? 'selected' : '' ?>>Acura</option>
                     <option value="Alfa Romeo" <?= ($_POST['marque'] ?? '') === 'Alfa Romeo' ? 'selected' : '' ?>>Alfa Romeo</option>
                     <option value="Aston Martin" <?= ($_POST['marque'] ?? '') === 'Aston Martin' ? 'selected' : '' ?>>Aston Martin</option>
@@ -154,32 +157,31 @@ try {
                     <option value="Toyota" <?= ($_POST['marque'] ?? '') === 'Toyota' ? 'selected' : '' ?>>Toyota</option>
                     <option value="Volkswagen" <?= ($_POST['marque'] ?? '') === 'Volkswagen' ? 'selected' : '' ?>>Volkswagen</option>
                     <option value="Volvo" <?= ($_POST['marque'] ?? '') === 'Volvo' ? 'selected' : '' ?>>Volvo</option>
-            </select>
-        </div>
+                </select>
+            </div>
 
-        <div class="filtre">
-            <label>Tri :</label>
-            <label><input type="radio" name="tri" value="prix_croissant" <?= ($_POST['tri'] ?? '') === 'prix_croissant' ? 'checked' : '' ?>> Prix croissant</label>
-            <label><input type="radio" name="tri" value="prix_decroissant" <?= ($_POST['tri'] ?? '') === 'prix_decroissant' ? 'checked' : '' ?>> Prix décroissant</label>
-        </div>
+            <div class="filtre">
+                <label>Tri :</label>
+                <label><input type="radio" name="tri" value="prix_croissant" <?= ($_POST['tri'] ?? '') === 'prix_croissant' ? 'checked' : '' ?>> Prix croissant</label>
+                <label><input type="radio" name="tri" value="prix_decroissant" <?= ($_POST['tri'] ?? '') === 'prix_decroissant' ? 'checked' : '' ?>> Prix décroissant</label>
+            </div>
 
-        <button type="submit" class="bouton-appliquer">Appliquer</button>
-    </form>
-</div>
+            <button type="submit" class="bouton-appliquer">Appliquer</button>
+        </form>
+    </div>
 
-<div class="resultats-recherche">
-
-    <h2 style="text-align:center;">Annonces Disponibles</h2>
-    <div style="text-align:center; margin-bottom: 20px;">
+    <!-- Section des annonces -->
+    <div class="annonces-container">
+    <div style="text-align:center; margin-bottom: 20px; margin-top: -10px;">
         <?php if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])): ?>
             <a href="deposer_annonce.php" class="btn-deposer-annonce">Déposer une annonce</a>
         <?php else: ?>
-            <p style="color: red; font-size: 16px;">Connectez-vous pour déposer une annonce</p>
+            <p class="phrase-rouge">Connectez-vous pour déposer une annonce</p>
         <?php endif; ?>
     </div>
-
+    <h2 style="text-align:center;">Annonces Disponibles</h2>
     <?php if (!empty($annonces)): ?>
-        <div class="annonces-container">
+        <div class="annonces-grid">
             <?php foreach ($annonces as $annonce): ?>
                 <div class="annonce-card">
                     <img src="<?= htmlspecialchars($annonce['photo'] ?? 'default-image.jpg') ?>" alt="Photo de <?= htmlspecialchars($annonce['marque']) ?>">
@@ -188,10 +190,14 @@ try {
                         <p class="price">Prix: <?= htmlspecialchars($annonce['prix_par_jour']) ?> € / jour</p>
                         <p><?= htmlspecialchars($annonce['description']) ?></p>
                         <?php if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])): ?>
-                            <form action="process/process_reservation.php" method="POST">
-                                <input type="hidden" name="annonce_id" value="<?= htmlspecialchars($annonce['id']) ?>">
-                                <button type="submit" class="btn-reserver">Réserver</button>
-                            </form>
+                            <?php if ($_SESSION['user_id'] !== $annonce['utilisateur_id']): ?>
+                                <form action="process/process_reservation.php" method="POST">
+                                    <input type="hidden" name="annonce_id" value="<?= htmlspecialchars($annonce['id']) ?>">
+                                    <button type="submit" class="btn-reserver">Réserver</button>
+                                </form>
+                            <?php else: ?>
+                                <p style="color: green; font-size: 14px;">Votre annonce</p>
+                            <?php endif; ?>
                         <?php else: ?>
                             <p style="color: red; font-size: 14px;">Connectez-vous pour réserver</p>
                         <?php endif; ?>
@@ -204,6 +210,7 @@ try {
     <?php else: ?>
         <p>Aucune annonce trouvée.</p>
     <?php endif; ?>
+</div>
 </div>
 
 <footer>
